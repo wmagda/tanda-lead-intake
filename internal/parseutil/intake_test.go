@@ -70,7 +70,7 @@ func TestIsStudioPhone(t *testing.T) {
 			t.Fatalf("expected studio phone %q", p)
 		}
 	}
-	if IsStudioPhone("(269) 290-9011") {
+	if IsStudioPhone("(555) 010-1234") {
 		t.Fatal("customer phone should not match studio")
 	}
 	if IsStudioPhone("") {
@@ -88,24 +88,24 @@ func TestIsStudioPhone_NoEnvNoMatch(t *testing.T) {
 
 func TestExtractPhoneFromBody_skipsStudio(t *testing.T) {
 	t.Setenv("STUDIO_PHONE", "(555) 010-9999")
-	body := "Thanks!\n\nSalsa Collective\n(555) 010-9999\n\nOn Mon, Jane wrote:\nMy number is (269) 290-9011"
+	body := "Thanks!\n\nDance Studio\n(555) 010-9999\n\nOn Mon, Jane wrote:\nMy number is (555) 010-1234"
 	got := ExtractPhoneFromBody(body)
 	if got == "" || IsStudioPhone(got) {
 		t.Fatalf("expected customer phone, got %q", got)
 	}
-	if NormalizePhoneDigits(got) != "2692909011" {
+	if NormalizePhoneDigits(got) != "5550101234" {
 		t.Fatalf("got %q", got)
 	}
 }
 
 func TestIsGoogleVoiceRelay(t *testing.T) {
-	if !IsGoogleVoiceRelay("Google Voice <[VOICE-NOREPLY]>", "New text message from (269) 290-9011", "") {
+	if !IsGoogleVoiceRelay("Google Voice <voice-noreply@google.com>", "New text message from (555) 010-1234", "") {
 		t.Fatal("expected voice relay")
 	}
 }
 
 func TestExtractGoogleVoiceContact_phoneOnly(t *testing.T) {
-	name, phone := ExtractGoogleVoiceContact("New text message from (269) 290-9011", "Message body")
+	name, phone := ExtractGoogleVoiceContact("New text message from (555) 010-1234", "Message body")
 	if phone == "" {
 		t.Fatalf("phone=%q", phone)
 	}
@@ -115,7 +115,7 @@ func TestExtractGoogleVoiceContact_phoneOnly(t *testing.T) {
 }
 
 func TestExtractGoogleVoiceContact_nameAndPhone(t *testing.T) {
-	name, phone := ExtractGoogleVoiceContact("New text message from Jane Doe (269) 290-9011", "")
+	name, phone := ExtractGoogleVoiceContact("New text message from Jane Doe (555) 010-1234", "")
 	if phone == "" || name != "Jane Doe" {
 		t.Fatalf("name=%q phone=%q", name, phone)
 	}

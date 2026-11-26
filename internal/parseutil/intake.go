@@ -207,7 +207,7 @@ func parseVoiceFromClause(clause string, name, phone *string) {
 		if *phone == "" {
 			*phone = p
 		}
-		// Name before phone: "Jane Doe (269) 290-9011"
+		// Name before phone: "Jane Doe (555) 010-1234"
 		before := strings.TrimSpace(strings.Split(clause, "(")[0])
 		if before != "" && !IsGoogleVoiceDisplayName(before) && !strings.Contains(before, ")") {
 			*name = before
@@ -228,10 +228,10 @@ func ExtractContactFromFormBody(body string) (name, email string) {
 		}
 	}
 	if email == "" {
+		studioEmail := strings.ToLower(strings.TrimSpace(os.Getenv("GMAIL_USER_EMAIL")))
 		for _, m := range reMailto.FindAllStringSubmatch(body, -1) {
 			candidate := strings.ToLower(m[1])
-			local := studioEmailLocalPart()
-			if (local == "" || !strings.Contains(candidate, local)) &&
+			if (studioEmail == "" || !strings.EqualFold(candidate, studioEmail)) &&
 				!strings.HasSuffix(candidate, "wordpress.com") {
 				email = candidate
 				break
@@ -248,15 +248,12 @@ func ExtractContactFromFormBody(body string) (name, email string) {
 	return name, email
 }
 
-// studioEmailLocalPart is the local part of the studio's own email (from
-// GMAIL_USER_EMAIL, e.g. "[STUDIO-SLUG]"), used to avoid extracting the
-// studio's own address as a customer's in form bodies. Empty when unset.
-func studioEmailLocalPart() string {
-	e := strings.ToLower(strings.TrimSpace(os.Getenv("GMAIL_USER_EMAIL")))
-	if i := strings.Index(e, "@"); i >= 0 {
-		return e[:i]
+// StudioName returns the business display name from STUDIO_NAME env, or "Dance Studio" when unset.
+func StudioName() string {
+	if s := strings.TrimSpace(os.Getenv("STUDIO_NAME")); s != "" {
+		return s
 	}
-	return e
+	return "Dance Studio"
 }
 
 // NormalizePhoneDigits strips a phone string to 10-digit US (or 11 with leading 1).

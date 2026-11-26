@@ -301,7 +301,8 @@ func FormatUpcomingEvents(events []UpcomingEvent) string {
 }
 
 var breakKeywords = []string{
-	"no classes", "no class", "no school", "summer break", "break",
+	"no classes", "no class", "no school",
+	"summer break", "winter break", "spring break", "fall break", "holiday break", "studio break",
 	"closed", "holiday", "vacation",
 }
 

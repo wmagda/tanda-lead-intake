@@ -432,9 +432,10 @@ func (s *Service) pollTaskNotifications() {
 func buildTaskNotificationBody(assignedTo, taskType string, notes *string, dueDate *time.Time,
 	customerName, customerEmail, requestType *string) string {
 
+	studioName := parseutil.StudioName()
 	var b strings.Builder
 	b.WriteString(fmt.Sprintf("Hi %s,\n\n", assignedTo))
-	b.WriteString("You have been assigned a new task from Salsa Collective.\n\n")
+	b.WriteString(fmt.Sprintf("You have been assigned a new task from %s.\n\n", studioName))
 
 	b.WriteString(fmt.Sprintf("Task type: %s\n", taskType))
 	if requestType != nil && *requestType != "" {
@@ -455,7 +456,7 @@ func buildTaskNotificationBody(assignedTo, taskType string, notes *string, dueDa
 	}
 
 	b.WriteString("\nPlease check the admin inbox for full details.\n")
-	b.WriteString("\n— Salsa Collective")
+	b.WriteString(fmt.Sprintf("\n— %s", studioName))
 	return b.String()
 }
 
@@ -543,7 +544,7 @@ func (s *Service) sendNewEmail(ctx context.Context, toEmail, toName, body string
 	if toName != "" {
 		to = fmt.Sprintf("%s <%s>", toName, toEmail)
 	}
-	raw := buildMIME(s.selfEmail, to, "From Salsa Collective", body)
+	raw := buildMIME(s.selfEmail, to, "From "+parseutil.StudioName(), body)
 	msg := &gm.Message{Raw: raw}
 	_, err := s.gmailSvc.Users.Messages.Send("me", msg).Context(ctx).Do()
 	return err

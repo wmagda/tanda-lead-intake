@@ -27,7 +27,7 @@ func minimalParseResult() *ai.ParseResult {
 		RequestedTime: stringPtr("Tuesday evening"),
 		NeedsPricing:  boolPtr(true),
 		Confidence:    &c,
-		Draft:         "Hi! Thanks for reaching out to Salsa Collective.",
+		Draft:         "Hi! Thanks for reaching out to Dance Studio.",
 	}
 }
 
@@ -269,12 +269,12 @@ func TestUserPrompt_IncludesConversationHistory(t *testing.T) {
 }
 
 func TestCalendarSystemSection_AppendsCalendar(t *testing.T) {
-	cal := "## Upcoming studio events (schedule context)\nMon 2026-09-11 9:00 PM - 10:00 PM · Team Performances at Avos [other]"
+	cal := "## Upcoming studio events (schedule context)\nMon 2026-09-11 9:00 PM - 10:00 PM · Team Showcase Downtown [other]"
 	section := ai.CalendarSystemSection(cal)
 	if !strings.HasPrefix(section, "\n\n") {
 		t.Fatalf("expected leading newlines before calendar section, got: %q", section)
 	}
-	if !strings.Contains(section, "Team Performances at Avos") {
+	if !strings.Contains(section, "Team Showcase Downtown") {
 		t.Fatalf("expected calendar content in section, got: %q", section)
 	}
 }

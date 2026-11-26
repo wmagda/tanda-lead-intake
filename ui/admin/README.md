@@ -1,7 +1,7 @@
 # Lovable Admin UI — `/admin/inbox` Design Notes
 
 This folder holds the front-end design reference for the tanda admin queue
-that lives inside the existing Salsa Collective Lovable admin panel.
+that lives inside the studio's Lovable admin panel.
 
 **Integration model:** The Go worker in this repo only **writes** to Postgres
 (leads, threads, pending drafts). Lovable reads and updates the same Supabase

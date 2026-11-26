@@ -1,10 +1,9 @@
-# tanda — Salsa Collective Lead Intake
+# tanda — Dance Studio Lead Intake
 
 AI-powered inbox that never loses a lead.
 
 - **Repo:** https://github.com/wmagda/tanda-lead-intake
-- **Live site:** https://salsa-collective.com/
-- **Admin UI (Lovable):** `/admin/inbox` on the existing Salsa Collective admin panel
+- **Admin UI (Lovable):** `/admin/inbox` on the studio admin panel
 
 ---
 

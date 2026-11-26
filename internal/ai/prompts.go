@@ -101,8 +101,8 @@ func UserPrompt(sender, subject, body string, formRelay, voiceRelay bool, prior 
 	switch {
 	case voiceRelay:
 		note = "This is a Google Voice SMS/voicemail notification. The envelope From is NOT the customer. " +
-			"Extract customer_name and customer_phone from the subject/body (e.g. \"New text message from (269) 290-9011\"). " +
-			"Set customer_email to null. Never use [VOICE-NOREPLY] as customer_email. " +
+			"Extract customer_name and customer_phone from the subject/body (e.g. \"New text message from (555) 010-1234\"). " +
+			"Set customer_email to null. Never use voice-noreply@google.com as customer_email. " +
 			"In the draft: do not tell them to call; prefer asking for their email or saying the team will follow up by email.\n\n"
 	case formRelay:
 		note = "The envelope sender is the studio website contact-form relay (e.g. Resend) — extract the visitor's email and name from the body, not from the From header.\n\n"
