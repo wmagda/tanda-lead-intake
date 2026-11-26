@@ -579,7 +579,7 @@ func lookupCanonicalLeadByEmail(ctx context.Context, tx pgx.Tx, customerEmail st
 	return id, true
 }
 
-// mergeDuplicateLeadsByPhone moves threads/drafts off duplicate lead rows keyed by
+// mergeDuplicateLeadsByPhone moves threads/drafts/tasks off duplicate lead rows keyed by
 // phone number and deletes them (same behavior as the email merge).
 func mergeDuplicateLeadsByPhone(ctx context.Context, tx pgx.Tx, canonicalID, phone string) error {
 	digits := parseutil.NormalizePhoneDigits(phone)
@@ -606,11 +606,16 @@ func mergeDuplicateLeadsByPhone(ctx context.Context, tx pgx.Tx, canonicalID, pho
 			where lead_id in (select id from dupes)
 			returning 1
 		),
+		moved_tasks as (
+			update tasks set lead_id = $2::uuid
+			where lead_id in (select id from dupes)
+			returning 1
+		),
 		deleted as (
 			delete from leads where id in (select id from dupes)
 			returning 1
 		)
-		select (select count(*) from moved_threads) + (select count(*) from deleted)
+		select (select count(*) from moved_threads) + (select count(*) from moved_tasks) + (select count(*) from deleted)
 	`, digits, canonicalID).Scan(&merged); err != nil {
 		return fmt.Errorf("merge duplicate leads by phone: %w", err)
 	}
@@ -620,7 +625,7 @@ func mergeDuplicateLeadsByPhone(ctx context.Context, tx pgx.Tx, canonicalID, pho
 	return nil
 }
 
-// mergeDuplicateLeadsByEmail moves threads/drafts off duplicate lead rows and deletes them.
+// mergeDuplicateLeadsByEmail moves threads/drafts/tasks off duplicate lead rows and deletes them.
 func mergeDuplicateLeadsByEmail(ctx context.Context, tx pgx.Tx, canonicalID, customerEmail string) error {
 	email := strings.ToLower(strings.TrimSpace(customerEmail))
 	if email == "" {
@@ -643,11 +648,16 @@ func mergeDuplicateLeadsByEmail(ctx context.Context, tx pgx.Tx, canonicalID, cus
 			where lead_id in (select id from dupes)
 			returning 1
 		),
+		moved_tasks as (
+			update tasks set lead_id = $2::uuid
+			where lead_id in (select id from dupes)
+			returning 1
+		),
 		deleted as (
 			delete from leads where id in (select id from dupes)
 			returning 1
 		)
-		select (select count(*) from moved_threads) + (select count(*) from deleted)
+		select (select count(*) from moved_threads) + (select count(*) from moved_tasks) + (select count(*) from deleted)
 	`, email, canonicalID).Scan(&merged); err != nil {
 		return fmt.Errorf("merge duplicate leads: %w", err)
 	}
